@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+  id="Definitions_Opsi4"
+  targetNamespace="http://example.com/bpmn/opsi4">
+
+  <bpmn:process id="Process_PengeluaranBarangGudang" name="Proses Pengeluaran Barang dari Gudang (To-Be)" isExecutable="false">
+    <bpmn:startEvent id="StartEvent_Kebutuhan" name="Kebutuhan Barang Muncul">
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+    </bpmn:startEvent>
+
+    <bpmn:task id="Task_UnitPeminta_IsiFPB" name="Unit Peminta Isi FPB">
+      <bpmn:incoming>Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_2</bpmn:outgoing>
+    </bpmn:task>
+
+    <bpmn:task id="Task_Supervisor_ReviewFPB" name="Supervisor Review FPB">
+      <bpmn:incoming>Flow_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_3</bpmn:outgoing>
+    </bpmn:task>
+
+    <bpmn:exclusiveGateway id="Gateway_FPB_Valid" name="FPB Valid?">
+      <bpmn:incoming>Flow_3</bpmn:incoming>
+      <bpmn:outgoing>Flow_4_Yes</bpmn:outgoing>
+      <bpmn:outgoing>Flow_4_No</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+
+    <bpmn:task id="Task_RevisiFPB" name="Revisi FPB oleh Unit Peminta">
+      <bpmn:incoming>Flow_4_No</bpmn:incoming>
+      <bpmn:outgoing>Flow_5</bpmn:outgoing>
+    </bpmn:task>
+
+    <bpmn:task id="Task_AdminGudang_CekStok" name="Admin Gudang Terima FPB &amp; Cek Stok">
+      <bpmn:incoming>Flow_4_Yes</bpmn:incoming>
+      <bpmn:outgoing>Flow_6</bpmn:outgoing>
+    </bpmn:task>
+
+    <bpmn:exclusiveGateway id="Gateway_Stok_Cukup" name="Stok Cukup?">
+      <bpmn:incoming>Flow_6</bpmn:incoming>
+      <bpmn:outgoing>Flow_7_Yes</bpmn:outgoing>
+      <bpmn:outgoing>Flow_7_No</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+
+    <bpmn:task id="Task_NotifKekurangan" name="Notifikasi Kekurangan Stok (Partial/Backorder)">
+      <bpmn:incoming>Flow_7_No</bpmn:incoming>
+      <bpmn:outgoing>Flow_8</bpmn:outgoing>
+    </bpmn:task>
+
+    <bpmn:endEvent id="EndEvent_Pending" name="Proses Pending / Menunggu Ketersediaan">
+      <bpmn:incoming>Flow_8</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <bpmn:exclusiveGateway id="Gateway_PerluApprovalKagud" name="Perlu Approval Kepala Gudang?">
+      <bpmn:incoming>Flow_7_Yes</bpmn:incoming>
+      <bpmn:outgoing>Flow_9_Yes</bpmn:outgoing>
+      <bpmn:outgoing>Flow_9_No</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+
+    <bpmn:task id="Task_KepalaGudang_Review" name="Kepala Gudang Review Approval">
+      <bpmn:incoming>Flow_9_Yes</bpmn:incoming>
+      <bpmn:outgoing>Flow_10</bpmn:outgoing>
+    </bpmn:task>
+
+    <bpmn:exclusiveGateway id="Gateway_ApprovalKagud" name="Disetujui Kepala Gudang?">
+      <bpmn:incoming>Flow_10</bpmn:incoming>
+      <bpmn:outgoing>Flow_11_Yes</bpmn:outgoing>
+      <bpmn:outgoing>Flow_11_No</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+
+    <bpmn:task id="Task_Penolakan_Revisi" name="Informasi Penolakan &amp; Revisi Permintaan">
+      <bpmn:incoming>Flow_11_No</bpmn:incoming>
+      <bpmn:outgoing>Flow_12</bpmn:outgoing>
+    </bpmn:task>
+
+    <bpmn:exclusiveGateway id="Gateway_MergeApproval" name="Lanjut Proses Picking">
+      <bpmn:incoming>Flow_9_No</bpmn:incoming>
+      <bpmn:incoming>Flow_11_Yes</bpmn:incoming>
+      <bpmn:outgoing>Flow_13</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+
+    <bpmn:task id="Task_Picking" name="Petugas Gudang Picking Barang">
+      <bpmn:incoming>Flow_13</bpmn:incoming>
+      <bpmn:outgoing>Flow_14</bpmn:outgoing>
+    </bpmn:task>
+
+    <bpmn:task id="Task_QCInternal" name="QC Internal (Jenis/Jumlah/Kondisi)">
+      <bpmn:incoming>Flow_14</bpmn:incoming>
+      <bpmn:outgoing>Flow_15</bpmn:outgoing>
+    </bpmn:task>
+
+    <bpmn:exclusiveGateway id="Gateway_SesuaiFPB" name="Sesuai FPB?">
+      <bpmn:incoming>Flow_15</bpmn:incoming>
+      <bpmn:outgoing>Flow_16_Yes</bpmn:outgoing>
+      <bpmn:outgoing>Flow_16_No</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+
+    <bpmn:task id="Task_KoreksiPicking" name="Koreksi Picking">
+      <bpmn:incoming>Flow_16_No</bpmn:incoming>
+      <bpmn:outgoing>Flow_17</bpmn:outgoing>
+    </bpmn:task>
+
+    <bpmn:task id="Task_Packing_BPB" name="Packing &amp; Siapkan BPB">
+      <bpmn:incoming>Flow_16_Yes</bpmn:incoming>
+      <bpmn:outgoing>Flow_18</bpmn:outgoing>
+    </bpmn:task>
+
+    <bpmn:task id="Task_Penerima_Verifikasi" name="Penerima Verifikasi Saat Serah Terima">
+      <bpmn:incoming>Flow_18</bpmn:incoming>
+      <bpmn:outgoing>Flow_19</bpmn:outgoing>
+    </bpmn:task>
+
+    <bpmn:exclusiveGateway id="Gateway_DiterimaSesuai" name="Diterima Sesuai?">
+      <bpmn:incoming>Flow_19</bpmn:incoming>
+      <bpmn:outgoing>Flow_20_Yes</bpmn:outgoing>
+      <bpmn:outgoing>Flow_20_No</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+
+    <bpmn:task id="Task_BA_Selisih" name="Buat Berita Acara Selisih / Koreksi">
+      <bpmn:incoming>Flow_20_No</bpmn:incoming>
+      <bpmn:outgoing>Flow_21</bpmn:outgoing>
+    </bpmn:task>
+
+    <bpmn:task id="Task_TTD_Terima" name="Tanda Tangan Bukti Terima">
+      <bpmn:incoming>Flow_20_Yes</bpmn:incoming>
+      <bpmn:outgoing>Flow_22</bpmn:outgoing>
+    </bpmn:task>
+
+    <bpmn:task id="Task_Admin_UpdateStok" name="Admin Gudang Update Pengeluaran &amp; Arsip Dokumen">
+      <bpmn:incoming>Flow_22</bpmn:incoming>
+      <bpmn:outgoing>Flow_23</bpmn:outgoing>
+    </bpmn:task>
+
+    <bpmn:endEvent id="EndEvent_Selesai" name="Pengeluaran Barang Selesai">
+      <bpmn:incoming>Flow_23</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="StartEvent_Kebutuhan" targetRef="Task_UnitPeminta_IsiFPB" />
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Task_UnitPeminta_IsiFPB" targetRef="Task_Supervisor_ReviewFPB" />
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="Task_Supervisor_ReviewFPB" targetRef="Gateway_FPB_Valid" />
+    <bpmn:sequenceFlow id="Flow_4_Yes" name="Ya" sourceRef="Gateway_FPB_Valid" targetRef="Task_AdminGudang_CekStok" />
+    <bpmn:sequenceFlow id="Flow_4_No" name="Tidak" sourceRef="Gateway_FPB_Valid" targetRef="Task_RevisiFPB" />
+    <bpmn:sequenceFlow id="Flow_5" sourceRef="Task_RevisiFPB" targetRef="Task_Supervisor_ReviewFPB" />
+    <bpmn:sequenceFlow id="Flow_6" sourceRef="Task_AdminGudang_CekStok" targetRef="Gateway_Stok_Cukup" />
+    <bpmn:sequenceFlow id="Flow_7_Yes" name="Ya" sourceRef="Gateway_Stok_Cukup" targetRef="Gateway_PerluApprovalKagud" />
+    <bpmn:sequenceFlow id="Flow_7_No" name="Tidak" sourceRef="Gateway_Stok_Cukup" targetRef="Task_NotifKekurangan" />
+    <bpmn:sequenceFlow id="Flow_8" sourceRef="Task_NotifKekurangan" targetRef="EndEvent_Pending" />
+    <bpmn:sequenceFlow id="Flow_9_Yes" name="Ya" sourceRef="Gateway_PerluApprovalKagud" targetRef="Task_KepalaGudang_Review" />
+    <bpmn:sequenceFlow id="Flow_9_No" name="Tidak" sourceRef="Gateway_PerluApprovalKagud" targetRef="Gateway_MergeApproval" />
+    <bpmn:sequenceFlow id="Flow_10" sourceRef="Task_KepalaGudang_Review" targetRef="Gateway_ApprovalKagud" />
+    <bpmn:sequenceFlow id="Flow_11_Yes" name="Disetujui" sourceRef="Gateway_ApprovalKagud" targetRef="Gateway_MergeApproval" />
+    <bpmn:sequenceFlow id="Flow_11_No" name="Ditolak" sourceRef="Gateway_ApprovalKagud" targetRef="Task_Penolakan_Revisi" />
+    <bpmn:sequenceFlow id="Flow_12" sourceRef="Task_Penolakan_Revisi" targetRef="Task_UnitPeminta_IsiFPB" />
+    <bpmn:sequenceFlow id="Flow_13" sourceRef="Gateway_MergeApproval" targetRef="Task_Picking" />
+    <bpmn:sequenceFlow id="Flow_14" sourceRef="Task_Picking" targetRef="Task_QCInternal" />
+    <bpmn:sequenceFlow id="Flow_15" sourceRef="Task_QCInternal" targetRef="Gateway_SesuaiFPB" />
+    <bpmn:sequenceFlow id="Flow_16_Yes" name="Ya" sourceRef="Gateway_SesuaiFPB" targetRef="Task_Packing_BPB" />
+    <bpmn:sequenceFlow id="Flow_16_No" name="Tidak" sourceRef="Gateway_SesuaiFPB" targetRef="Task_KoreksiPicking" />
+    <bpmn:sequenceFlow id="Flow_17" sourceRef="Task_KoreksiPicking" targetRef="Task_Picking" />
+    <bpmn:sequenceFlow id="Flow_18" sourceRef="Task_Packing_BPB" targetRef="Task_Penerima_Verifikasi" />
+    <bpmn:sequenceFlow id="Flow_19" sourceRef="Task_Penerima_Verifikasi" targetRef="Gateway_DiterimaSesuai" />
+    <bpmn:sequenceFlow id="Flow_20_Yes" name="Ya" sourceRef="Gateway_DiterimaSesuai" targetRef="Task_TTD_Terima" />
+    <bpmn:sequenceFlow id="Flow_20_No" name="Tidak" sourceRef="Gateway_DiterimaSesuai" targetRef="Task_BA_Selisih" />
+    <bpmn:sequenceFlow id="Flow_21" sourceRef="Task_BA_Selisih" targetRef="Task_Picking" />
+    <bpmn:sequenceFlow id="Flow_22" sourceRef="Task_TTD_Terima" targetRef="Task_Admin_UpdateStok" />
+    <bpmn:sequenceFlow id="Flow_23" sourceRef="Task_Admin_UpdateStok" targetRef="EndEvent_Selesai" />
+  </bpmn:process>
+
+  <bpmndi:BPMNDiagram id="BPMNDiagram_Opsi4">
+    <bpmndi:BPMNPlane id="BPMNPlane_Opsi4" bpmnElement="Process_PengeluaranBarangGudang" />
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
